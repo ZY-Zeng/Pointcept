@@ -165,6 +165,7 @@ class SemSegTester(TesterBase):
                 json.dump(submission, f, indent=4)
         comm.synchronize()
         record = {}
+        all_pred = {}
         # fragment inference
         for idx, data_dict in enumerate(self.test_loader):
             start = time.time()
@@ -221,7 +222,7 @@ class SemSegTester(TesterBase):
                     assert "inverse" in data_dict.keys()
                     pred = pred[data_dict["inverse"]]
                     segment = data_dict["origin_segment"]
-                np.save(pred_save_path, pred)
+                # np.save(pred_save_path, pred)
             if (
                 self.cfg.data.test.type == "ScanNetDataset"
                 or self.cfg.data.test.type == "ScanNet200Dataset"
@@ -308,7 +309,8 @@ class SemSegTester(TesterBase):
                     m_iou=m_iou,
                 )
             )
-
+            all_pred[data_name] = pred 
+            return all_pred
         logger.info("Syncing ...")
         comm.synchronize()
         record_sync = comm.gather(record, dst=0)

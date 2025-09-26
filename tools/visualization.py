@@ -9,8 +9,8 @@ from scipy import stats
 
 _label_to_color_uint8 = {
     0: [255, 0, 0],  # rebar
-    1: [0, 255, 0],  # sleeve
-    2: [0, 0, 255],  # other
+    1: [0, 255, 0],  # concrete
+    2: [0, 0, 255],  # ring
 }
 
 _label_to_color = dict([
@@ -20,8 +20,8 @@ _label_to_color = dict([
 
 _name_to_color_uint8 = {
     "rebar": [255, 0, 0],  # rebar
-    "sleeve": [0, 255, 0],  # sleeve
-    "other": [0, 0, 255],  # other
+    "concrete": [0, 255, 0],  # concrete
+    "ring": [0, 0, 255],  # ring
 }
 
 _name_to_color = dict([(name, np.array(color_uint8).astype(np.float64) / 255.0)
@@ -80,7 +80,7 @@ def render_to_image(pcd, save_path):
 
 
 def visualize_scene_by_path(data_path, label_path, save_as_image=False):
-    label_dir = Path("exp/pcc/result")
+    label_dir = Path("exp/pcc_v2/epoch_10k/result")
 
     print(f"Visualizing {data_path}")
 
@@ -108,13 +108,13 @@ def visualize_scene_by_path(data_path, label_path, save_as_image=False):
         o3d.visualization.draw_geometries([pcd], window_name="Real labels")
 
     # Load predicted labels
-    pred_labels = np.load(Path(label_dir) / f"{label_path}")
+    pred_labels = np.load(Path(label_dir) / f"{label_path}.npy")
     pred_label_colors = np.array([_label_to_color[l] for l in pred_labels])
     pcd = o3d.geometry.PointCloud()
     pcd.points = o3d.utility.Vector3dVector(points)
     pcd.colors = o3d.utility.Vector3dVector(pred_label_colors)
     stem, _ = os.path.splitext(label_path)
-    o3d.io.write_point_cloud(f"exp/pcc/result/ply/{stem}.ply", pcd)
+    o3d.io.write_point_cloud(f"exp/pcc_v2/epoch_10k/result/ply/{stem}.ply", pcd)
 
     if save_as_image:
         render_to_image(pcd, f"image/{scene_path.stem}_pred.png")
@@ -148,14 +148,14 @@ if __name__ == "__main__":
     # visualize_scene_by_name("office_28")
     # visualize_scene_by_name("office_3")
     # visualize_scene_by_name("hallway_12")
-    visualize_scene_by_name("Floor_4-pcz_9_pred.npy")
-    visualize_scene_by_name("Floor_4-pcz_3_pred.npy")
-    visualize_scene_by_name("Floor_4-pcz_5_pred.npy")
-    visualize_scene_by_name("Floor_4-pcz_6_pred.npy")
+    # visualize_scene_by_name("Floor_4-pcz_9_pred.npy")
+    # visualize_scene_by_name("Floor_4-pcz_3_pred.npy")
+    # visualize_scene_by_name("Floor_4-pcz_5_pred.npy")
+    # visualize_scene_by_name("Floor_4-pcz_6_pred.npy")
 
     # Visualize all scenes
-    # data_root = Path("data") / "scannetv2" / "val"
-    # scene_paths = sorted(list(data_root.glob("*.pth")))
-    # scene_names = [p.stem for p in scene_paths]
-    # for scene_name in scene_names:
-    #     visualize_scene_by_name(scene_name, save_as_image=True)
+    data_root = Path("exp") / "pcc_v2" / "epoch_10k" / "result"
+    scene_paths = sorted(list(data_root.glob("*.npy")))
+    scene_names = [p.stem for p in scene_paths]
+    for scene_name in scene_names:
+        visualize_scene_by_name(scene_name, save_as_image=False)

@@ -1,8 +1,8 @@
 _base_ = ["../_base_/default_runtime.py"]
 
 # misc custom setting
-batch_size = 10  # bs: total bs in all gpus
-num_worker = 24
+batch_size = 1  # bs: total bs in all gpus
+num_worker = 32
 mix_prob = 0.8
 empty_cache = False
 enable_amp = True
@@ -74,8 +74,8 @@ data = dict(
     ignore_index=-1,
     names=[
         "rebar",   
-        "sleeve",
-        "other",
+        "concrete",
+        "ring",
     ],
     train=dict(
         type=dataset_type,
@@ -129,7 +129,7 @@ data = dict(
     ),
     test=dict(
         type=dataset_type,
-        split=("Floor_4",),              # ← 加逗号
+        split=("Floor_2","Floor_3","Floor_4",),              # ← 加逗号
         data_root=data_root,
         transform=[
             dict(type="CenterShift", apply_z=True),
@@ -150,19 +150,19 @@ data = dict(
                     feat_keys=("coord","color",),  # ← 加逗号
                 ),
             ],
-            aug_transform = [[dict(type="RandomScale", scale=[0.9, 1.1])],],
-            # aug_transform=[
-            #     [dict(type="RandomScale", scale=[0.9, 0.9])],
-            #     [dict(type="RandomScale", scale=[0.95, 0.95])],
-            #     [dict(type="RandomScale", scale=[1, 1])],
-            #     [dict(type="RandomScale", scale=[1.05, 1.05])],
-            #     [dict(type="RandomScale", scale=[1.1, 1.1])],
-            #     [dict(type="RandomScale", scale=[0.9, 0.9]),  dict(type="RandomFlip", p=1)],
-            #     [dict(type="RandomScale", scale=[0.95, 0.95]), dict(type="RandomFlip", p=1)],
-            #     [dict(type="RandomScale", scale=[1, 1]),      dict(type="RandomFlip", p=1)],
-            #     [dict(type="RandomScale", scale=[1.05, 1.05]),dict(type="RandomFlip", p=1)],
-            #     [dict(type="RandomScale", scale=[1.1, 1.1]),  dict(type="RandomFlip", p=1)],
-            # ],
+            # aug_transform=[],
+            aug_transform=[
+                [dict(type="RandomScale", scale=[0.9, 0.9])],
+                # [dict(type="RandomScale", scale=[0.95, 0.95])],
+                # [dict(type="RandomScale", scale=[1, 1])],
+                # [dict(type="RandomScale", scale=[1.05, 1.05])],
+                # [dict(type="RandomScale", scale=[1.1, 1.1])],
+                # [dict(type="RandomScale", scale=[0.9, 0.9]),  dict(type="RandomFlip", p=1)],
+                # [dict(type="RandomScale", scale=[0.95, 0.95]), dict(type="RandomFlip", p=1)],
+                # [dict(type="RandomScale", scale=[1, 1]),      dict(type="RandomFlip", p=1)],
+                # [dict(type="RandomScale", scale=[1.05, 1.05]),dict(type="RandomFlip", p=1)],
+                # [dict(type="RandomScale", scale=[1.1, 1.1]),  dict(type="RandomFlip", p=1)],
+            ],
         ),
     ),
 )

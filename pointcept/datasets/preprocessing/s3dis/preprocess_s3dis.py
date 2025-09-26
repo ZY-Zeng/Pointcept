@@ -51,9 +51,9 @@ def parse_room(
     #     "clutter",
     # ]
     classes = [
+        "concrete",
         "rebar",
-        "sleeve",
-        "other",
+        "ring",
     ]
     class2label = {cls: i for i, cls in enumerate(classes)}
     source_dir = os.path.join(dataset_root, room)
